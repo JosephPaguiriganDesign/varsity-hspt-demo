@@ -65,7 +65,7 @@
       var fa = f.filter(function (x) { return x.correct; }).length / f.length, ra = r2.filter(function (x) { return x.correct; }).length / r2.length;
       delta = estScore(ra) - estScore(fa);
     }
-    return { score: total ? estScore(w) : null, total: total, correct: correct, acc: total ? Math.round(correct / total * 100) : 0, m: m, weakest: weakest, delta: delta };
+    return { score: total >= 15 ? estScore(w) : null, total: total, correct: correct, acc: total ? Math.round(correct / total * 100) : 0, m: m, weakest: weakest, delta: total >= 15 ? delta : null };
   }
   function freeLeft() { if (S.tier === "full") return Infinity; if (S.freeUsed.date !== today()) return FREE_DAILY; return Math.max(0, FREE_DAILY - S.freeUsed.n); }
   function useFree() { if (S.tier === "full") return; if (S.freeUsed.date !== today()) S.freeUsed = { date: today(), n: 0 }; S.freeUsed.n++; }
@@ -145,7 +145,7 @@
 
   // ---------- TABS ----------
   function brandHtml() {
-    return '<div class="brand"><img src="assets/app-icon.png" alt="Varsity icon"><div><b>Varsity — HSPT Prep</b><small>Train like a top scorer</small></div><span class="demopill">LIVE DEMO</span></div>';
+    return '<div class="brand"><img src="assets/app-icon.png" alt="Varsity icon"><div><b>Varsity — HSPT Prep</b><small>Train like a top scorer</small></div><a class="demopill" href="https://josephpaguirigandesign.github.io/varsity-hspt-site/" target="_blank" rel="noopener" style="text-decoration:none">PRODUCT SITE &#8599;</a></div>';
   }
   function splitsHtml(snap) {
     return '<div class="splits">' + SECTIONS.map(function (s) {
@@ -168,13 +168,13 @@
     screen.className = "screen";
     screen.innerHTML = brandHtml() +
       '<div class="hero"><div class="lbl">EST. HSPT SCORE</div><div class="score-row"><span class="score">' + (snap.score === null ? "—" : snap.score) + '</span><span class="score-of">/ 800</span>' + delta + "</div>" +
-      '<div class="note">Estimated score for practice only. Not an official HSPT score.' + (snap.weakest ? " · FOCUS: " + SBY[snap.weakest].name.toUpperCase() : "") + "</div></div>" +
+      '<div class="note">' + (snap.score === null ? ("Answer 15 questions to unlock estimate (" + snap.total + "/15 answered).") : ("Estimated score for practice only. Not an official HSPT score." + (snap.weakest ? " · FOCUS: " + SBY[snap.weakest].name.toUpperCase() : ""))) + "</div></div>" +
       countdownHtml() +
       '<div class="section-title"><h2>Section Splits</h2><span class="eyebrow">' + streak() + "-day streak</span></div><div class=\"card\">" + splitsHtml(snap) + "</div>" +
-      '<div class="section-title"><h2>Today’s Training</h2><span class="eyebrow">' + (S.tier === "full" ? "Full Pass" : freeLeft() + " free left today") + "</span></div>" +
+      '<div class="section-title"><h2>Today’s Training</h2><span class="eyebrow">' + (S.tier === "full" ? "Full Pass" : freeLeft() + " free questions left today") + "</span></div>" +
       '<button class="btn lime" data-daily>START 15-MIN DAILY DRILL</button><div style="text-align:center;font-size:13px;color:var(--sub);margin-top:6px">10 targeted questions + instant explanations</div>' + resume +
       '<div class="section-title"><h2>Quick Launch</h2></div><div class="quick">' +
-      '<button class="ql" data-mock><span class="ic">⏱</span><b>298-Q Timed Mock (Demo)</b><span>Mini mock · 5 sections × 3 Q · real timers' + (S.tier === "free" ? " · 🔒 Full Pass" : "") + "</span></button>" +
+      '<button class="ql" data-mock><span class="ic">⏱</span><b>298-Q Timed Mock</b><span>Mini mock · 5 sections × 3 Q · real timers' + (S.tier === "free" ? " · 🔒 Full Pass" : "") + "</span></button>" +
       '<button class="ql" data-vocab><span class="ic">Aa</span><b>Vocab Review</b><span>' + vocabDue().length + " of 20 cards due</span></button></div>" +
       '<p class="disclaimer">' + esc(STS) + " Live demo with a curated sample of original practice content. Progress is saved only on this device.</p>";
     screen.scrollTop = 0;
@@ -183,7 +183,7 @@
     bind(screen, "[data-mock]", startMockFlow);
     bind(screen, "[data-vocab]", startVocab);
     bind(screen, "[data-resume-mock]", function () { renderMock(); });
-    bind(screen, "[data-resume-practice]", function () { renderPractice(); });
+    bind(screen, "[data-resume-practice]", function () { renderPracticeSession(); });
   }
   function bind(root, sel, fn) { var el = root.querySelector(sel); if (el) el.onclick = fn; }
 
@@ -198,10 +198,10 @@
     } else list = sectionRow(SBY[practiceFilter]);
     screen.innerHTML = brandHtml() + '<h1 class="h1">Practice</h1>' +
       '<div class="chips">' + chips.map(function (c) { return '<button class="chip" data-filter="' + c[0] + '" aria-pressed="' + (practiceFilter === c[0]) + '">' + c[1] + "</button>"; }).join("") + "</div>" +
-      '<div class="section-title"><h2>Section Drills</h2><span class="eyebrow">' + (S.tier === "full" ? "Full Pass" : freeLeft() + " free left today") + "</span></div>" + list +
+      '<div class="section-title"><h2>Section Drills</h2><span class="eyebrow">' + (S.tier === "full" ? "Full Pass" : freeLeft() + " free questions left today") + "</span></div>" + list +
       (S.practice ? '<button class="btn outline" data-resume-practice style="margin-bottom:10px">RESUME DRILL · ' + (S.practice.idx + 1) + "/" + S.practice.ids.length + "</button>" : "") +
       '<div class="section-title"><h2>Timed Mocks</h2></div>' +
-      '<button class="qrow" data-mock><span class="badge">⏱</span><span class="txt"><b>Mini Timed Mock (Demo)</b><span>5 sections × 3 questions · official section timers · Skip, Flag, Grid</span></span>' + (S.tier === "free" ? '<span class="lock">🔒 Full Pass</span>' : '<span class="go">›</span>') + "</button>" +
+      '<button class="qrow" data-mock><span class="badge">⏱</span><span class="txt"><b>Mini Timed Mock</b><span>5 sections × 3 questions · HSPT section timers · Skip, Flag, Grid</span></span>' + (S.tier === "free" ? '<span class="lock">🔒 Full Pass</span>' : '<span class="go">›</span>') + "</button>" +
       (S.mock ? '<button class="btn outline" data-resume-mock style="margin-bottom:10px">RESUME PAUSED MOCK</button>' : "") +
       '<div class="section-title"><h2>Vocab Flashcards</h2></div>' +
       '<button class="qrow" data-vocab><span class="badge">Aa</span><span class="txt"><b>Spaced Vocab · 20 Cards</b><span>' + vocabDue().length + ' due · flip card · Still learning / Got it</span></span><span class="go">›</span></button>' +
@@ -232,6 +232,7 @@
     var snap = snapshot();
     var status, cls;
     if (!snap.total) { status = "Not started yet"; cls = "start"; }
+    else if (snap.score === null) { status = "Building baseline (" + snap.total + "/15 questions)"; cls = "track"; }
     else if (snap.score >= 650) { status = "On track for a strong score"; cls = "ready"; }
     else if (snap.score >= 500) { status = "Building — keep the rhythm"; cls = "track"; }
     else { status = "Needs focused practice"; cls = "start"; }
@@ -499,7 +500,7 @@
     screen.innerHTML = '<div class="shead"><div class="row"><button class="close" data-pause aria-label="Pause mock">❚❚</button><div class="title">' + esc(sec.title.toUpperCase()) + " · " + (m.secIdx + 1) + "/5</div>" +
       '<span class="timer' + (m.remaining[m.secIdx] <= 60 ? " low" : "") + '" data-timer>' + fmt(m.remaining[m.secIdx]) + '</span></div><div class="pbar"><i style="width:' + Math.round((m.qIdx + 1) / sec.questionIds.length * 100) + '%"></i></div></div>' +
       '<div class="sbody">' + passageBarHtml(q) + '<span class="qtype">Question ' + (m.qIdx + 1) + " of " + sec.questionIds.length + " · " + (TYPE_LABEL[q.type] || q.type) + (flagged ? " · ⚑ Flagged" : "") + "</span>" + stemHtml(q) + choicesHtml(q, sel, false) +
-      '<div style="font-size:12px;color:var(--sub);margin-top:14px">Demo mini mock: 3 questions per section with the official section time limit (' + fmt(sec.durationSeconds) + " for " + sec.officialCount + " questions on the real " + "298-question mock).</div></div>" +
+      '<div style="font-size:12px;color:var(--sub);margin-top:14px">Demo mini mock: 3 questions per section with the HSPT section time limit (' + fmt(sec.durationSeconds) + " for " + sec.officialCount + " questions on the real " + "298-question mock).</div></div>" +
       '<div class="sfoot"><div class="mocktools"><button data-skip>Skip</button><button data-flag class="' + (flagged ? "on" : "") + '">' + (flagged ? "⚑ Flagged" : "⚐ Flag") + '</button><button data-grid>▦ Grid</button></div>' +
       '<button class="btn ' + (last ? "lime" : "forest") + '" style="margin-top:10px" data-next>' + (last ? (lastSec ? "SUBMIT MOCK" : "FINISH SECTION") : "Next →") + "</button></div>";
     bindPassageBar(screen);
@@ -549,7 +550,7 @@
     screen.className = "screen";
     screen.innerHTML = '<div class="sum"><div class="eyebrow">SECTION ' + m.secIdx + " OF 5 COMPLETE</div><h1 style=\"margin-top:8px\">" + esc(SBY[prev.section].full) + ": " + prev.correct + "/" + prev.total + "</h1>" +
       "<p>" + (prev.timeUp ? "Time ran out — unanswered questions count as missed. " : "") + "Take a breath. The timer for the next section starts when you tap Start.</p>" +
-      '<div class="card" style="text-align:left;margin-bottom:16px"><b>Next: ' + esc(next.title) + "</b><div style=\"color:var(--sub);font-size:14px;margin-top:4px\">" + next.questionIds.length + " demo questions · " + fmt(next.durationSeconds) + " official section time</div></div>" +
+      '<div class="card" style="text-align:left;margin-bottom:16px"><b>Next: ' + esc(next.title) + "</b><div style=\"color:var(--sub);font-size:14px;margin-top:4px\">" + next.questionIds.length + " demo questions · " + fmt(next.durationSeconds) + " HSPT section time</div></div>" +
       '<button class="btn lime" data-start>START ' + esc(next.title.toUpperCase()) + "</button></div>";
     screen.querySelector("[data-start]").onclick = function () { paused = false; save(); renderMock(); };
   }
@@ -583,7 +584,7 @@
     var m = S.mock, correct = 0, total = 0, results = [];
     m.done.forEach(function (d) { correct += d.correct; total += d.total; results = results.concat(d.results); });
     var score = estScore(total ? correct / total : 0);
-    addSession("Mini Timed Mock (Demo)", correct, total);
+    addSession("Mini Timed Mock", correct, total);
     S.mock = null; paused = false; save();
     renderSummary({ title: "Mock complete.", sub: "Estimated mock score " + score + " / 800 · practice estimate only", correct: correct, total: total, results: results,
       extra: '<div class="card" style="text-align:left;margin-bottom:16px">' + m.done.map(function (d) { return '<div class="sess"><b>' + esc(SBY[d.section].full) + "</b><b>" + d.correct + "/" + d.total + "</b></div>"; }).join("") + "</div>",
