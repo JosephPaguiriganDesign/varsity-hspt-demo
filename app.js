@@ -160,7 +160,7 @@
   }
   function renderToday() {
     var snap = snapshot();
-    var delta = snap.delta === null ? '<span class="delta flat">' + (snap.total ? snap.total + "/10 to trend" : "Start training") + "</span>"
+    var delta = snap.delta === null ? '<span class="delta flat">' + (snap.total ? snap.total + "/15 to trend" : "Start training") + "</span>"
       : '<span class="delta">' + (snap.delta > 0 ? "▲ +" : snap.delta < 0 ? "▼ " : "• ") + snap.delta + "</span>";
     var resume = "";
     if (S.mock) resume = '<button class="btn outline" style="margin-top:10px" data-resume-mock>RESUME PAUSED MOCK · ' + esc(SBY[D.mock.sections[S.mock.secIdx].section].name) + "</button>";
