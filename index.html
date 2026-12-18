@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Varsity HSPT">
+<meta name="theme-color" content="#F7F8FA">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="Varsity — HSPT Prep live demo. Train like a top scorer.">
+<title>Varsity — HSPT Prep · Live Demo</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="assets/app-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div id="app" class="phone" role="main">
+    <div id="screen" class="screen"></div>
+    <nav id="tabbar" class="tabbar" aria-label="Main">
+      <button class="tab" data-tab="today" aria-label="Today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Today</span></button>
+      <button class="tab" data-tab="practice" aria-label="Practice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M13 6l3 3"/></svg><span>Practice</span></button>
+      <button class="tab" data-tab="progress" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button>
+    </nav>
+    <div id="overlay" class="overlay" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+</div>
+<noscript>This demo needs JavaScript enabled in Safari.</noscript>
+<script src="demo-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
